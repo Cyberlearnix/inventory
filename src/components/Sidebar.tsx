@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import styles from './Sidebar.module.css';
 import {
     LayoutDashboard,
@@ -14,6 +15,7 @@ import {
     Smartphone
 } from 'lucide-react';
 import Image from 'next/image';
+import { supabase } from '@/lib/supabase';
 
 const navItems = [
     { icon: <LayoutDashboard size={20} />, label: 'Dashboard', href: '/dashboard' },
@@ -27,6 +29,22 @@ const navItems = [
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const router = useRouter();
+    const [user, setUser] = useState<any>(null);
+
+    useEffect(() => {
+        supabase.auth.getUser().then(({ data: { user } }) => {
+            if (user) setUser(user);
+        });
+    }, []);
+
+    const handleSignOut = async () => {
+        await supabase.auth.signOut();
+        router.push('/login');
+    };
+
+    const fullName = user?.user_metadata?.full_name || 'Business Owner';
+    const email = user?.email || 'owner@swiftstock.com';
 
     return (
         <aside className={styles.sidebar}>
@@ -50,13 +68,19 @@ export default function Sidebar() {
 
             <div className={styles.footer}>
                 <div className={styles.userProfile}>
-                    <div className={styles.userAvatar}>JD</div>
+                    <div className={styles.userAvatar}>
+                        {fullName.charAt(0).toUpperCase()}
+                    </div>
                     <div className={styles.userInfo}>
-                        <span className={styles.userName}>John Doe</span>
-                        <span className={styles.userEmail}>john@myshop.com</span>
+                        <span className={styles.userName}>{fullName}</span>
+                        <span className={styles.userEmail}>{email}</span>
                     </div>
                 </div>
-                <button className={styles.navLink} style={{ marginTop: '1rem', width: '100%' }}>
+                <button
+                    onClick={handleSignOut}
+                    className={styles.navLink}
+                    style={{ marginTop: '1rem', width: '100%', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left' }}
+                >
                     <LogOut size={20} />
                     Sign Out
                 </button>

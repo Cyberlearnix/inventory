@@ -102,7 +102,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer style={{ padding: '4rem', borderTop: '1px solid var(--border)', textAlign: 'center', color: 'var(--secondary)' }}>
-        <p>&copy; 2024 SwiftStock. Built for local businesses.</p>
+        <p>&copy; 2025 SwiftStock. Built for local businesses.</p>
       </footer>
     </main>
   );
